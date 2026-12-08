@@ -3,6 +3,9 @@ set -e
 
 APP_NAME="KeyLock"
 BUNDLE_ID="com.local.keylock"
+# Code signing certificate to use if it's in the keychain; otherwise the app is signed ad hoc.
+# With a certificate, the macOS privacy permission survives rebuilds.
+SIGN_IDENTITY="${SIGN_IDENTITY:-win.conn.apps}"
 
 echo "=== 1. Generating Master Icon ==="
 swift render_icon.swift
@@ -62,10 +65,16 @@ EOF
 
 echo "=== 6. Signing Application Bundle ==="
 touch ${APP_NAME}.app
-codesign --force --deep --sign - ${APP_NAME}.app
+if security find-identity -p codesigning | grep -qF "\"${SIGN_IDENTITY}\""; then
+    echo "Signing with certificate: ${SIGN_IDENTITY}"
+    codesign --force --deep --sign "${SIGN_IDENTITY}" ${APP_NAME}.app
+else
+    echo "Certificate '${SIGN_IDENTITY}' not found, signing ad hoc (macOS will need the permission granted again)"
+    codesign --force --deep --sign - ${APP_NAME}.app
+fi
 
 echo "=== 7. Registering App Services ==="
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f -r ${APP_NAME}.app
 
-echo "=== Done! Launching KeyLock.app ==="
+echo "=== Done! Launching KeyLock.app (locks the keyboard; use the menu bar icon to unlock) ==="
 open ${APP_NAME}.app
