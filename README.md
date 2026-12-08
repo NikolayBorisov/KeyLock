@@ -1,3 +1,40 @@
 # KeyLock
 
-A macOS 12+ menu bar app that locks the keyboard while it's running, so you can clean it without pressing anything by accident. Launch it to lock; to unlock, click the padlock icon with your mouse or trackpad and choose **Unlock & Quit**. Run `./build.sh` to build and launch it (requires Xcode Command Line Tools), then allow KeyLock in **System Settings > Privacy & Security > Device Control and Data Access** (**Accessibility** in earlier macOS versions) and launch it again. Without a code signing certificate you have to remove and re-add this permission after each code change; to avoid that, pass the name of one from your keychain: `SIGN_IDENTITY="name" ./build.sh`. Free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+A macOS menu bar app that locks the keyboard so you can clean it.
+
+## Usage
+
+1. Launch KeyLock. The keyboard locks immediately.
+2. To unlock, click the padlock in the menu bar and choose **Unlock & Quit**.
+
+## Install
+
+Requires macOS 12 or later and Xcode Command Line Tools.
+
+```bash
+git clone https://github.com/NikolayBorisov/KeyLock.git
+cd KeyLock
+./build.sh
+```
+
+The script builds `KeyLock.app` in the project folder and launches it.
+
+## Permission
+
+KeyLock needs permission to block key presses:
+
+1. Open **System Settings > Privacy & Security > Device Control and Data Access** (**Accessibility** in earlier macOS versions).
+2. Add `KeyLock.app` and turn it on.
+3. Launch KeyLock again.
+
+## Signing
+
+By default the app is signed ad hoc, and macOS drops the permission whenever the code changes. To keep it, sign with a code signing certificate from your keychain:
+
+```bash
+SIGN_IDENTITY="Certificate Name" ./build.sh
+```
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE). Commercial use is not allowed.
